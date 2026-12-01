@@ -1,0 +1,188 @@
+:root {
+    --bg: #2b2063;
+    --bg-2: #1d1647;
+    --panel: #434989;
+    --text: #fff;
+    --muted: #bdb8e4;
+    --accent: #ff3929;
+    --radius: 10px;
+}
+
+*,
+*::before,
+*::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100dvh;
+    background: linear-gradient(160deg, var(--bg), var(--bg-2));
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+.page {
+    width: 100%;
+    max-width: 75rem;
+    margin: 0 auto;
+    padding: clamp(2rem, 8vw, 5rem) clamp(1rem, 4vw, 2.5rem) 4rem;
+}
+
+.masthead {
+    text-align: center;
+    margin-bottom: clamp(1.5rem, 5vw, 2.5rem);
+}
+
+h1 {
+    font-size: clamp(1.6rem, 6vw, 2.6rem);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.lede {
+    margin-top: 0.4rem;
+    font-size: clamp(0.85rem, 3vw, 1rem);
+    color: var(--muted);
+}
+
+/* The search row wraps on narrow screens instead of squeezing the input
+   down to nothing. */
+form {
+    width: 100%;
+    max-width: 38rem;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    background: var(--panel);
+    border-radius: var(--radius);
+    padding: 0.4rem;
+}
+
+form input {
+    flex: 1 1 12rem;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: clamp(0.95rem, 3.5vw, 1.1rem);
+    padding: 0.85rem 1.1rem;
+}
+
+form input::placeholder {
+    color: var(--muted);
+}
+
+form button {
+    flex: 0 0 auto;
+    padding: 0.85rem clamp(1.4rem, 5vw, 2.5rem);
+    background: var(--accent);
+    color: var(--text);
+    font: inherit;
+    font-size: clamp(0.9rem, 3.5vw, 1.05rem);
+    font-weight: 600;
+    border: 0;
+    border-radius: calc(var(--radius) - 2px);
+    cursor: pointer;
+    transition: filter 0.2s ease;
+}
+
+form button:hover {
+    filter: brightness(1.1);
+}
+
+:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+.status {
+    margin: 1.5rem auto 0;
+    text-align: center;
+    font-size: 0.95rem;
+    color: var(--muted);
+}
+
+.status--error {
+    color: #ffb3ab;
+    font-weight: 500;
+}
+
+/* auto-fill means the column count follows the viewport rather than
+   being pinned at three, which overflowed phones. */
+#search-result {
+    margin: clamp(1.5rem, 5vw, 3rem) 0 2rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: clamp(0.75rem, 2.5vw, 1.75rem);
+}
+
+.result {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: rgba(255, 255, 255, 0.06);
+    text-decoration: none;
+    aspect-ratio: 4 / 3;
+}
+
+.result img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.4s ease;
+}
+
+.result:hover img {
+    transform: scale(1.05);
+}
+
+.result__credit {
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: 1.75rem 0.75rem 0.6rem;
+    font-size: 0.78rem;
+    color: #fff;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.75));
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+
+.result:hover .result__credit,
+.result:focus-visible .result__credit {
+    opacity: 1;
+}
+
+#show-more-btn {
+    display: block;
+    margin: 0 auto;
+    padding: 0.8rem 1.8rem;
+    background: var(--accent);
+    color: var(--text);
+    font: inherit;
+    font-weight: 600;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+#show-more-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+/* Touch devices have no hover, so the credit would never show. */
+@media (hover: none) {
+    .result__credit { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .result img { transition: none; }
+}

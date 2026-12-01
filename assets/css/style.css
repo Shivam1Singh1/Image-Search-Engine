@@ -1,0 +1,781 @@
+/* =========================================================== */
+/* Image Search Engine — stylesheet */
+/* Structure: */
+/* 1. Design tokens (light is the base, dark overrides) */
+/* 2. Reset and base elements */
+/* 3. Layout: topbar, page, hero, footer */
+/* 4. Components: searchbar, chips, buttons, cards, skeletons */
+/* 5. States: status messages, empty state */
+/* 6. Motion and contrast preferences */
+/* Theming: the light palette is defined on bare :root so every token */
+/* always has a value. Dark is applied twice — once for the OS */
+/* preference (guarded so an explicit light choice still wins) and */
+/* once for [data-theme="dark"], so the toggle overrides either way. */
+/* =========================================================== */
+
+/* --- 1. Design tokens ------------------------------------- */
+
+:root {
+    --font-sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+
+    --radius-sm: 10px;
+    --radius: 14px;
+    --radius-lg: 22px;
+    --radius-pill: 999px;
+
+    --gap: clamp(0.75rem, 2.5vw, 1.5rem);
+    --page-max: 78rem;
+
+    /* Light palette */
+    --bg: #f4f3fa;
+    --bg-tint-a: rgba(108, 99, 255, 0.16);
+    --bg-tint-b: rgba(224, 52, 42, 0.12);
+
+    --surface: #ffffff;
+    --surface-2: #f0eef8;
+    --border: rgba(29, 22, 71, 0.12);
+    --border-strong: rgba(29, 22, 71, 0.22);
+
+    --text: #1c1838;
+    --text-muted: #5b567a;
+    --text-faint: #837fa0;
+
+    --accent: #d8322a;
+    --accent-hover: #bb2a23;
+    --accent-ink: #ffffff;
+    --accent-soft: rgba(216, 50, 42, 0.1);
+
+    --danger-text: #a3231c;
+    --focus-ring: #4c3bd4;
+
+    --shadow-sm: 0 1px 2px rgba(29, 22, 71, 0.07), 0 2px 8px rgba(29, 22, 71, 0.05);
+    --shadow-md: 0 4px 12px rgba(29, 22, 71, 0.09), 0 12px 32px rgba(29, 22, 71, 0.08);
+    --shadow-lg: 0 10px 24px rgba(29, 22, 71, 0.13), 0 24px 56px rgba(29, 22, 71, 0.12);
+
+    --skeleton-base: rgba(29, 22, 71, 0.07);
+    --skeleton-sheen: rgba(29, 22, 71, 0.14);
+}
+
+/* Dark palette — OS preference, unless light was chosen explicitly. */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --bg: #171137;
+        --bg-tint-a: rgba(120, 104, 255, 0.3);
+        --bg-tint-b: rgba(255, 70, 53, 0.22);
+
+        --surface: rgba(255, 255, 255, 0.07);
+        --surface-2: rgba(255, 255, 255, 0.12);
+        --border: rgba(255, 255, 255, 0.14);
+        --border-strong: rgba(255, 255, 255, 0.28);
+
+        --text: #f4f2ff;
+        --text-muted: #bdb8e4;
+        --text-faint: #9a94c7;
+
+        --accent: #ff4635;
+        --accent-hover: #ff5f50;
+        --accent-ink: #ffffff;
+        --accent-soft: rgba(255, 70, 53, 0.18);
+
+        --danger-text: #ffb3ab;
+        --focus-ring: #ffffff;
+
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+        --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.38);
+        --shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.48);
+
+        --skeleton-base: rgba(255, 255, 255, 0.07);
+        --skeleton-sheen: rgba(255, 255, 255, 0.16);
+    }
+}
+
+/* Dark palette — explicit choice via the toggle. */
+:root[data-theme="dark"] {
+    --bg: #171137;
+    --bg-tint-a: rgba(120, 104, 255, 0.3);
+    --bg-tint-b: rgba(255, 70, 53, 0.22);
+
+    --surface: rgba(255, 255, 255, 0.07);
+    --surface-2: rgba(255, 255, 255, 0.12);
+    --border: rgba(255, 255, 255, 0.14);
+    --border-strong: rgba(255, 255, 255, 0.28);
+
+    --text: #f4f2ff;
+    --text-muted: #bdb8e4;
+    --text-faint: #9a94c7;
+
+    --accent: #ff4635;
+    --accent-hover: #ff5f50;
+    --accent-ink: #ffffff;
+    --accent-soft: rgba(255, 70, 53, 0.18);
+
+    --danger-text: #ffb3ab;
+    --focus-ring: #ffffff;
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.38);
+    --shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.48);
+
+    --skeleton-base: rgba(255, 255, 255, 0.07);
+    --skeleton-sheen: rgba(255, 255, 255, 0.16);
+}
+
+/* --- 2. Reset and base ------------------------------------ */
+
+*,
+*::before,
+*::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    position: relative;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+}
+
+img,
+svg {
+    display: block;
+    max-width: 100%;
+}
+
+a {
+    color: inherit;
+}
+
+button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+
+/* One focus treatment for everything focusable. */
+:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+
+.icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Visually hidden, still announced by screen readers. */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+.skip-link {
+    position: absolute;
+    top: 0.5rem;
+    left: 50%;
+    translate: -50% -200%;
+    z-index: 10;
+    padding: 0.6rem 1.1rem;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-md);
+    font-size: 0.9rem;
+    text-decoration: none;
+    transition: translate 0.2s ease;
+}
+
+.skip-link:focus-visible {
+    translate: -50% 0;
+}
+
+/* Soft colour wash behind the page. Decorative, so it is inert and */
+/* hidden from assistive technology. */
+.aurora {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+        radial-gradient(60rem 40rem at 12% -10%, var(--bg-tint-a), transparent 65%),
+        radial-gradient(45rem 35rem at 92% 4%, var(--bg-tint-b), transparent 60%);
+}
+
+/* --- 3. Layout -------------------------------------------- */
+
+.topbar {
+    width: 100%;
+    max-width: var(--page-max);
+    margin: 0 auto;
+    padding: 1.25rem clamp(1rem, 4vw, 2.5rem) 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 1.02rem;
+    letter-spacing: -0.01em;
+}
+
+.brand__mark {
+    width: 1.5rem;
+    height: 1.5rem;
+    flex: 0 0 auto;
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+}
+
+.brand__name {
+    font-weight: 400;
+    color: var(--text-muted);
+}
+
+.brand__name strong {
+    font-weight: 700;
+    color: var(--text);
+}
+
+.icon-button {
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    flex: 0 0 auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-sm);
+    transition: background-color 0.2s ease, border-color 0.2s ease, scale 0.15s ease;
+}
+
+.icon-button:hover {
+    background: var(--surface-2);
+    border-color: var(--border-strong);
+}
+
+.icon-button:active {
+    scale: 0.94;
+}
+
+/* The toggle shows the theme it will switch *to*: a sun while dark. */
+.icon--sun {
+    display: none;
+}
+
+.icon--moon {
+    display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .icon--sun {
+        display: block;
+    }
+
+    :root:not([data-theme="light"]) .icon--moon {
+        display: none;
+    }
+}
+
+:root[data-theme="dark"] .icon--sun {
+    display: block;
+}
+
+:root[data-theme="dark"] .icon--moon {
+    display: none;
+}
+
+:root[data-theme="light"] .icon--sun {
+    display: none;
+}
+
+:root[data-theme="light"] .icon--moon {
+    display: block;
+}
+
+.page {
+    flex: 1 0 auto;
+    width: 100%;
+    max-width: var(--page-max);
+    margin: 0 auto;
+    padding: clamp(2rem, 7vw, 4rem) clamp(1rem, 4vw, 2.5rem) 3rem;
+}
+
+.hero {
+    text-align: center;
+    margin-bottom: clamp(1.5rem, 5vw, 2.5rem);
+}
+
+.hero__title {
+    font-size: clamp(1.85rem, 6.5vw, 3.35rem);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+}
+
+.hero__title em {
+    font-style: normal;
+    color: var(--accent);
+}
+
+.hero__lede {
+    margin: 0.7rem auto 0;
+    max-width: 34rem;
+    font-size: clamp(0.92rem, 2.6vw, 1.08rem);
+    color: var(--text-muted);
+    text-wrap: pretty;
+}
+
+.footer {
+    flex: 0 0 auto;
+    padding: 1.5rem clamp(1rem, 4vw, 2.5rem) 2.25rem;
+    text-align: center;
+    font-size: 0.84rem;
+    color: var(--text-faint);
+}
+
+.footer a {
+    color: var(--text-muted);
+    text-decoration-color: var(--border-strong);
+    text-underline-offset: 2px;
+}
+
+.footer a:hover {
+    color: var(--accent);
+}
+
+/* --- 4. Components ---------------------------------------- */
+
+/* Search bar. Wraps rather than crushing the input on narrow screens. */
+.searchbar {
+    width: 100%;
+    max-width: 40rem;
+    margin: clamp(1.4rem, 4vw, 2.1rem) auto 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.searchbar:focus-within {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-lg);
+}
+
+.searchbar__icon {
+    width: 1.2rem;
+    height: 1.2rem;
+    flex: 0 0 auto;
+    margin-inline-start: 0.7rem;
+    fill: none;
+    stroke: var(--text-faint);
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+
+.searchbar__input {
+    flex: 1 1 11rem;
+    min-width: 0;
+    padding: 0.8rem 0.3rem;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: clamp(0.95rem, 2.8vw, 1.05rem);
+}
+
+.searchbar__input::placeholder {
+    color: var(--text-faint);
+}
+
+/* The native clear affordance is replaced by our own button. */
+.searchbar__input::-webkit-search-cancel-button {
+    appearance: none;
+}
+
+.searchbar__clear {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    flex: 0 0 auto;
+    background: transparent;
+    border: 0;
+    border-radius: var(--radius-pill);
+    color: var(--text-faint);
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.searchbar__clear:hover {
+    background: var(--surface-2);
+    color: var(--text);
+}
+
+.searchbar__clear .icon {
+    width: 1rem;
+    height: 1rem;
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.8rem clamp(1.2rem, 4vw, 1.9rem);
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    font-weight: 600;
+    font-size: 0.97rem;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, border-color 0.2s ease, scale 0.15s ease, opacity 0.2s ease;
+}
+
+.button:active:not(:disabled) {
+    scale: 0.97;
+}
+
+.button:disabled {
+    cursor: progress;
+    opacity: 0.7;
+}
+
+.button--primary {
+    flex: 0 0 auto;
+    background: var(--accent);
+    color: var(--accent-ink);
+}
+
+.button--primary:hover:not(:disabled) {
+    background: var(--accent-hover);
+}
+
+.button--ghost {
+    background: var(--surface);
+    border-color: var(--border-strong);
+    color: var(--text);
+    box-shadow: var(--shadow-sm);
+}
+
+.button--ghost:hover:not(:disabled) {
+    background: var(--surface-2);
+    color: var(--accent);
+}
+
+/* Spinner inside "Show more", revealed only while that request runs. */
+.spinner {
+    display: none;
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+}
+
+.button:disabled .spinner {
+    display: block;
+}
+
+@keyframes spin {
+    to {
+        rotate: 360deg;
+    }
+}
+
+.chips {
+    margin-top: 1.1rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.chip {
+    padding: 0.42rem 0.95rem;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.chip:hover {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.chip[aria-pressed="true"] {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.actions {
+    display: flex;
+    justify-content: center;
+    padding-top: 0.5rem;
+}
+
+/* Once the search row wraps, a button sized to its text is stranded */
+/* on the left. Let it span the full row instead. */
+@media (max-width: 30rem) {
+    .searchbar__input {
+        flex-basis: 100%;
+    }
+
+    .button--primary {
+        flex: 1 1 100%;
+    }
+}
+
+/* Results grid. auto-fill lets the column count follow the viewport */
+/* instead of being pinned, which used to overflow phones. */
+.grid {
+    margin: clamp(1.5rem, 5vw, 2.75rem) 0 2rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    gap: var(--gap);
+}
+
+.grid:empty {
+    margin-block: 0;
+}
+
+.card {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    box-shadow: var(--shadow-sm);
+    aspect-ratio: 4 / 3;
+    transition: box-shadow 0.25s ease, translate 0.25s ease;
+}
+
+.card:hover,
+.card:focus-within {
+    box-shadow: var(--shadow-lg);
+    translate: 0 -3px;
+}
+
+.card__link {
+    display: block;
+    width: 100%;
+    height: 100%;
+    text-decoration: none;
+}
+
+.card__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale 0.45s ease;
+}
+
+.card:hover .card__image,
+.card:focus-within .card__image {
+    scale: 1.055;
+}
+
+/* Photographer credit. A sibling of the image link, never nested */
+/* inside it — an anchor within an anchor is invalid HTML and breaks */
+/* keyboard navigation. */
+.card__meta {
+    position: absolute;
+    inset: auto 0 0 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 2.25rem 0.8rem 0.7rem;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.78));
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    pointer-events: none;
+}
+
+.card:hover .card__meta,
+.card:focus-within .card__meta {
+    opacity: 1;
+}
+
+/* The caption strip stays click-through so it cannot steal taps meant */
+/* for the image link; only the credit link itself is interactive. */
+.card__author {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-width: 0;
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.card__author:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.card__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.card__avatar {
+    width: 1.4rem;
+    height: 1.4rem;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    object-fit: cover;
+    background: rgba(255, 255, 255, 0.25);
+}
+
+/* Placeholder tiles shown while a page is in flight. */
+.skeleton {
+    border-radius: var(--radius);
+    aspect-ratio: 4 / 3;
+    background: linear-gradient(100deg,
+            var(--skeleton-base) 28%,
+            var(--skeleton-sheen) 46%,
+            var(--skeleton-base) 64%);
+    background-size: 220% 100%;
+    animation: shimmer 1.3s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+    from {
+        background-position: 150% 0;
+    }
+
+    to {
+        background-position: -50% 0;
+    }
+}
+
+/* --- 5. States -------------------------------------------- */
+
+.status {
+    margin: 1.5rem auto 0;
+    max-width: 40rem;
+    text-align: center;
+    font-size: 0.93rem;
+    color: var(--text-muted);
+}
+
+.status--error {
+    color: var(--danger-text);
+    font-weight: 500;
+}
+
+/* The empty state is a grid child, so it has to span every column. */
+.empty {
+    grid-column: 1 / -1;
+    padding: clamp(2rem, 7vw, 3.5rem) 1.5rem;
+    text-align: center;
+    background: var(--surface);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-lg);
+}
+
+.empty__icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    margin: 0 auto 0.85rem;
+    fill: none;
+    stroke: var(--text-faint);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+}
+
+.empty__title {
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.empty__hint {
+    margin-top: 0.35rem;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+/* --- 6. Preferences --------------------------------------- */
+
+@media (hover: none) {
+    /* Touch devices never hover, so the credit would stay invisible */
+    /* and the attribution Unsplash requires would be unreachable. */
+    .card__meta {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    .card:hover,
+    .card:focus-within {
+        translate: none;
+    }
+
+    .card:hover .card__image,
+    .card:focus-within .card__image {
+        scale: 1;
+    }
+}
+
+@media (prefers-contrast: more) {
+    :root {
+        --border: var(--border-strong);
+    }
+}

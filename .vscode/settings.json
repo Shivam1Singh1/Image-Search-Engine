@@ -1,0 +1,14 @@
+{
+    // Served on its own port so this app gets its own browser origin.
+    //
+    // The sibling Apple/Calculator project registers a service worker
+    // with scope "/" that caches "/" and "index.html" and answers
+    // cache-first. A service worker controls an entire origin
+    // (scheme + host + port), not just its own folder, so once that
+    // worker was registered on 127.0.0.1:5500 it began serving the
+    // calculator for every project later served on that port.
+    //
+    // A distinct port is a distinct origin, which that worker cannot
+    // reach. Clock and To-Do-List use 5501, Digital-Clock uses 5502.
+    "liveServer.settings.port": 5503
+}
