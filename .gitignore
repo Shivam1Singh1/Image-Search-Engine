@@ -38,9 +38,9 @@ yarn-error.log*
 pnpm-debug.log*
 
 # --- Secrets ------------------------------------------------
-# The Unsplash key currently lives in assets/js/script.js because a
-# static page has nowhere to hide one. If the key is ever moved behind
-# a proxy or a build-time variable, the file holding it belongs here.
+# The Unsplash key lives in assets/js/config.js, which stays local.
+# assets/js/config.example.js is the committed template.
+assets/js/config.js
 .env
 .env.*
 !.env.example

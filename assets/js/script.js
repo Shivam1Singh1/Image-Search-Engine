@@ -6,16 +6,17 @@
 // Searches the Unsplash API and renders the results into a grid
 // with "load more" paging.
 //
-// On the API key: it is in client-side source because this is a
-// static page with nowhere to hide one. Anything in the bundle is
-// readable by anyone who opens the page, so treat this key as
-// public — keep it on the rate-limited demo tier and move it behind
-// a small server-side proxy before using this for anything real.
+// On the API key: it is supplied by assets/js/config.js, which is
+// git-ignored, so no credential lives in committed source. A static
+// page still has nowhere to *hide* a key — whatever config.js holds is
+// readable by anyone who opens the page — so keep it on the
+// rate-limited demo tier and move it behind a small server-side proxy
+// before using this for anything real.
 // ===========================================================
 
 // --- Configuration ----------------------------------------
 
-const ACCESS_KEY = "ZJodlpnfu04QgJgeUzsvE8q1bRlZqiRuCGzbM9cN-wk";
+const ACCESS_KEY = window.ISE_CONFIG?.unsplashAccessKey ?? "";
 const API_ENDPOINT = "https://api.unsplash.com/search/photos";
 const PER_PAGE = 12;
 const THEME_STORAGE_KEY = "ise:theme";
@@ -252,6 +253,16 @@ function renderEmptyState(term) {
 // Fetches the current page for the current keyword and renders it.
 // Page 1 replaces the grid; later pages append to it.
 async function searchImages() {
+    // Without a key every request comes back 401. Say so plainly rather
+    // than letting it read as a service outage.
+    if (!ACCESS_KEY) {
+        setStatus(
+            "No Unsplash access key configured. Copy assets/js/config.example.js to assets/js/config.js and add your key.",
+            "error"
+        );
+        return;
+    }
+
     // Abort whatever is in flight so a superseded response can never
     // render over a newer search.
     activeController?.abort();
